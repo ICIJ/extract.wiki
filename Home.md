@@ -2,7 +2,7 @@ Welcome to the Extract wiki! This is where we document workflows, guides and det
 
 ## What is Extract?
 
-Extract is a cross-platform command line tool for parallel, distributed content-extraction. Built on top of [Apache Tika](https://tika.apache.org/), it is able to extract text and metadata from a wide range of different formats.
+Extract is a cross-platform command line tool for parallel, distributed content-extraction. Built on top of [Apache Tika](https://tika.apache.org/), it is able to extract text and metadata from a wide range of [[different formats|Supported Formats]].
 
 Extract streams the output from Tika instead of buffering it all into memory before writing. This allows it to operate on very large files without memory issues.
 
