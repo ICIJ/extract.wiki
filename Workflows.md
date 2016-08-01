@@ -1,8 +1,10 @@
-## Simple
+The two commands at the core of Extract are `queue` and `spew`. The former will recursively scan a given path and queue all the files it finds (with pattern exceptions possible) in a distributed queue. The latter will either pull files from a distributed queue or scan a path in a separate thread, using its own internal queue, and spew out text and metadata.
+
+## Text Extraction
 
 If you're only processing a few thousand files, then running a single instance of Extract without a queue is sufficient:
 
-`workstation-1$ extract spew -r redis -o file --file-output-directory /path/to/text /path/to/files`
+`extract spew -r redis -o file --file-output-directory /path/to/text /path/to/files`
 
 The `-r` parameter is used to tell Extract to save the result of each file processed to Redis. In this way, if you have to stop the process, then you can resume where you left off as successfully processed files will be skipped.
 
