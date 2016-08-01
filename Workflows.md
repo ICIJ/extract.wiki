@@ -14,12 +14,9 @@ This is the workflow we use at ICIJ for processing millions of files in parallel
  and avoid conflicts with unrelated jobs using the same Redis server.
 
  - First, queue the files from your directory.  
-`nfs-1$ extract queue -n job-1 -v info --redis-address redis-1:6379 /mnt/my_files 2> queue.log`
+ `nfs-1$ extract queue -n job-1 -v info --redis-address redis-1:6379 /mnt/my_files 2> queue.log`
 
  - Export your directory as an NFS share.
-
- - Dump the queue to a backup file in case we need to restore it later on.  
- `nfs-1$ extract dump-queue -n job-1 --redis-address redis-1:6379 > queue.json`
 
  - Mount the NFS share to the same path on each of your extraction cluster machines.  
  `extract-1$ sudo mkdir /mnt/my_files`  
@@ -27,10 +24,34 @@ This is the workflow we use at ICIJ for processing millions of files in parallel
  `extract-2$ ...`
 
  - Start processing the queue on each of your machines.  
-`extract-1$ extract spew -n job-1 -q redis -o solr -s http://solr-1:8983/solr/core1 -r redis -v info --redis-address redis-1:6379 2> extract.log`  
-`extract-2$ ...`
+ `extract-1$ extract spew -n job-1 -q redis -o solr -s http://solr-1:8983/solr/core1 -r redis -v info --redis-address redis-1:6379 2> extract.log`  
+ `extract-2$ ...`
 
 In the last step, we instruct Extract to use the queue from Redis, to output extracted text to Solr (`-o solr`) at the given address and to report results to Redis (`-r redis`).
+
+## Backing Up and Restoring a Queue or Report
+
+It's possible to dump a queue or report to a backup file in case we need to restore either later on.  
+
+```bash
+extract dump-queue -n suspicious-files --redis-address redis-1:6379 queue.json
+extract dump-report --report-name suspicious-files --redis-address redis-1:6379 report.json
+```
+
+Restoring is simple:
+
+```bash
+extract load-queue -n suspicious-files --redis-address redis-1:6379 queue.json
+extract load-report --report-name suspicious-files --redis-address redis-1:6379 report.json
+```
+
+It's also possible to use I/O redirection if your command line environment supports it. For example, the above commands could be rewritten as:
+
+```bash
+extract dump-queue -n suspicious-files --redis-address redis-1:6379 > queue.json
+extract wipe-queue -n suspicious-files --redis-address redis-1:6379
+extract load-queue -n suspicious-files --redis-address redis-1:6379 < queue.json
+```
 
 ## Reindexing After Solr Schema Changes
 
