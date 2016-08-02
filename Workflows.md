@@ -4,40 +4,57 @@ The two commands at the core of Extract are `queue` and `spew`. The former will 
 
 If you're only processing a few thousand files, then running a single instance of Extract without a queue is sufficient:
 
-`extract spew -r redis -o file --file-output-directory /path/to/text /path/to/files`
+```bash
+extract spew -r redis -o file --file-output-directory /path/to/text /path/to/files`
+```
 
 The `-r` parameter is used to tell Extract to save the result of each file processed to Redis. In this way, if you have to stop the process, then you can resume where you left off as successfully processed files will be skipped.
 
 You'll probably want to do something more useful with extracted text than save to disk. In that case, you can get Extract to write to a Solr endpoint:
 
-`extract spew -r redis -o solr -s http://solr-1:8983/solr/my_core /path/to/files`
+```bash
+extract spew -r redis -o solr -s http://solr-1:8983/solr/my_core /path/to/files`
+```
 
 When spewing is done, trigger a commit so that results will show up in Solr:
 
-`extract solr-commit -s http://solr-1:8983/solr/my_core`
+```bash
+extract solr-commit -s http://solr-1:8983/solr/my_core`
+```
 
 Or rollback the changes:
 
-`extract solr-rollback -s http://solr-1:8983/solr/my_core`
+```bash
+extract solr-rollback -s http://solr-1:8983/solr/my_core`
+```
 
 ## Distributed Text Extraction
 
 This is the workflow we use at ICIJ for processing millions of files in parallel. The `-n` parameter is used to namespace the job
  and avoid conflicts with unrelated jobs using the same Redis server.
 
- - First, queue the files from your directory.  
- `nfs-1$ extract queue -n job-1 -v info --redis-address redis-1:6379 /mnt/my_files 2> queue.log`
+First, queue the files from your directory. For best performance, you should probably run this directly on the machine that the volume containing the files is connected to and not over the network:
 
- - Export your directory as an NFS share.
+```bash
+cd /mnt/my_files
+extract queue -n job-1 -v info --redis-address redis-1:6379 ./ 2> queue.log`
+```
 
- - Mount the NFS share to the same path on each of your extraction cluster machines.  
- `extract-1$ sudo mkdir /mnt/my_files`  
- `extract-1$ sudo mount -t nfs4 -o ro,proto=tcp,port=2049 nfs-1:/my_files /mnt/my_files`  
- `extract-2$ ...`
+You will be running Extract processes on many different machines, so your should export your file directory as an NFS or kind of network share. After that, mount the share to the same path on each of your extraction cluster machines.
 
- - Start processing the queue on each of your machines.  
- `extract-1$ extract spew -n job-1 -q redis -o solr -s http://solr-1:8983/solr/core1 -r redis -v info --redis-address redis-1:6379 2> extract.log`  
- `extract-2$ ...`
+With NFS, this would be done in the following way (where `nfs-1` is the hostname of your file server):
+
+```bash
+sudo mkdir /mnt/my_files
+sudo mount -t nfs4 -o ro,proto=tcp,port=2049 nfs-1:/my_files /mnt/my_files
+```
+
+You can then start processing the queue on each of your machines.
+
+```bash
+cd /mnt/my_files
+extract spew -n job-1 -q redis -o solr -s http://solr-1:8983/solr/my_core -r redis -v info --redis-address redis-1:6379 2> extract.log
+```
 
 In the last step, we instruct Extract to use the queue from Redis, to output extracted text to Solr (`-o solr`) at the given address and to report results to Redis (`-r redis`).
 
