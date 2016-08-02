@@ -8,6 +8,18 @@ If you're only processing a few thousand files, then running a single instance o
 
 The `-r` parameter is used to tell Extract to save the result of each file processed to Redis. In this way, if you have to stop the process, then you can resume where you left off as successfully processed files will be skipped.
 
+You'll probably want to do something more useful with extracted text than save to disk. In that case, you can get Extract to write to a Solr endpoint:
+
+`extract spew -r redis -o solr -s http://solr-1:8983/solr/my_core /path/to/files`
+
+When spewing is done, trigger a commit so that results will show up in Solr:
+
+`extract solr-commit -s http://solr-1:8983/solr/my_core`
+
+Or rollback the changes:
+
+`extract solr-rollback -s http://solr-1:8983/solr/my_core`
+
 ## Distributed Text Extraction
 
 This is the workflow we use at ICIJ for processing millions of files in parallel. The `-n` parameter is used to namespace the job
