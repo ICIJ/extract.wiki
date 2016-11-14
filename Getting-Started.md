@@ -1,4 +1,4 @@
-First, [[build Extract|Building]]. An executable that bundles all the Java dependencies will be installed to `target/extract-capsule.x`. We recommend copying or linking this file to a location that makes it available system-wide.
+First, [[build Extract|Building]]. We recommend copying the `extract.jar` file to a location that makes it available system-wide and installing a small wrapping script that allows you to execute it from anywhere.
 
 You'll need to set `JAVA_OPTS` before getting Extract to run. It will pass whatever is in this environment variable to the JVM. At a minimum, you should set the amount of memory that will be made available to it. For example:
 
