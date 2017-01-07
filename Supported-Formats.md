@@ -6,4 +6,4 @@ However, it bundles some additional components that allow it support formats tha
 
 ## Recursive Extraction
 
-Text is always extracted recursively, so that text from embedded files is concatenated into the stream of text from the parent document. We are working on support for structuring the output of these files, in particular when Solr is used as an output endpoint.
+Text is always extracted recursively, so that text from embedded files is concatenated into the stream of text from the parent document, even when spawning is chosen as the embed handling mode.
