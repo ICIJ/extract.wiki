@@ -5,7 +5,7 @@ The two commands at the core of Extract are `queue` and `spew`. The former will 
 If you're only processing a few thousand files, then running a single instance of Extract without a queue is sufficient:
 
 ```bash
-extract spew -r redis -o file --output-directory /path/to/text /path/to/files`
+extract spew -r redis -o file --outputDirectory /path/to/text /path/to/files
 ```
 
 The `-r` parameter is used to tell Extract to save the result of each file processed to Redis. In this way, if you have to stop the process, then you can resume where you left off as successfully processed files will be skipped.
@@ -30,13 +30,13 @@ extract rollback -s http://solr-1:8983/solr/my_core`
 
 ## Distributed Text Extraction
 
-This is the workflow we use at ICIJ for processing millions of files in parallel. The `--queue-name` parameter is used to namespace the job and avoid conflicts with unrelated jobs using the same Redis server.
+This is the workflow we use at ICIJ for processing millions of files in parallel. The `--queueName` parameter is used to namespace the job and avoid conflicts with unrelated jobs using the same Redis server.
 
 First, queue the files from your directory. For best performance, you should probably run this directly on the machine that the volume containing the files is connected to and not over the network:
 
 ```bash
 cd /mnt/my_files
-extract queue --queue-name job-1 --redis-address redis-1:6379 ./ 2> queue.log`
+extract queue --queueName job-1 --redisAddress redis-1:6379 ./ 2> queue.log`
 ```
 
 You will be running Extract processes on many different machines, so your should export your file directory as an NFS or kind of network share. After that, mount the share to the same path on each of your extraction cluster machines.
@@ -52,7 +52,7 @@ You can then start processing the queue on each of your machines.
 
 ```bash
 cd /mnt/my_files
-extract spew --queue-name job-1 -q redis -o solr -s http://solr-1:8983/solr/my_core -r redis --redis-address redis-1:6379 2> extract.log
+extract spew --queueName job-1 -q redis -o solr -s http://solr-1:8983/solr/my_core -r redis --redisAddress redis-1:6379 2> extract.log
 ```
 
 In the last step, we instruct Extract to use the queue from Redis, to output extracted text to Solr (`-o solr`) at the given address and to report results to Redis (`-r redis`).
@@ -62,23 +62,23 @@ In the last step, we instruct Extract to use the queue from Redis, to output ext
 It's possible to dump a queue or report to a backup file in case we need to restore either later on.  
 
 ```bash
-extract dump-queue --queue-name suspicious-files --redis-address redis-1:6379 queue.json
-extract dump-report --report-name suspicious-files --redis-address redis-1:6379 report.json
+extract dump-queue --queueName suspicious-files --redisAddress redis-1:6379 queue.json
+extract dump-report --reportName suspicious-files --redisAddress redis-1:6379 report.json
 ```
 
 Restoring is simple:
 
 ```bash
-extract load-queue --queue-name suspicious-files --redis-address redis-1:6379 queue.json
-extract load-report --report-name suspicious-files --redis-address redis-1:6379 report.json
+extract load-queue --queueName suspicious-files --redisAddress redis-1:6379 queue.json
+extract load-report --reportName suspicious-files --redisAddress redis-1:6379 report.json
 ```
 
 It's also possible to use I/O redirection if your command line environment supports it. For example, the above commands could be rewritten as:
 
 ```bash
-extract dump-queue --queue-name suspicious-files --redis-address redis-1:6379 > queue.json
-extract wipe-queue --queue-name suspicious-files --redis-address redis-1:6379
-extract load-queue --queue-name suspicious-files --redis-address redis-1:6379 < queue.json
+extract dump-queue --queueName suspicious-files --redisAddress redis-1:6379 > queue.json
+extract wipe-queue --queueName suspicious-files --redisAddress redis-1:6379
+extract load-queue --queueName suspicious-files --redisAddress redis-1:6379 < queue.json
 ```
 
 ## Reindexing After Solr Schema Changes
