@@ -1,13 +1,13 @@
-If you enable the `--output-metadata` option when using the `spew` command, Extract adds all the metadata fields extracted by Tika from each file parsed.
+Unless you disable the `--outputMetadata` option when using the `spew` command, Extract adds all the metadata fields extracted by Tika from each file parsed.
 
 When outputting to Solr, a few extra fields are added that making working with the index easier. These are as follows.
 
- - `id`: a unique ID for the document, calculated by hashing the path.
- - `base_type`: the `Content-Type` without any parameters. Useful for file type based faceting.
- - `path`: the original file path.
- - `parent_path`: the file's parent path. Useful for drill-down faceting when combined with Solr's `PathHierarchyTokenizerFactory`. While faceting on the `path` field is technically possible, it's not desirable because you'll always get a facet for the file itself, with a document count of one.
+ - `extract_id`: a unique ID for the document, a hash digest of the file by default.
+ - `extract_base_type`: the `Content-Type` without any parameters. Useful for file type based faceting.
+ - `extract_paths`: the original file path. This field is multivalued when using a file hash digest as the method for calculating IDs.
+ - `extract_parent_paths`: the file's parent path. Useful for drill-down faceting when combined with Solr's `PathHierarchyTokenizerFactory`. While faceting on the `path` field is technically possible, it's not desirable because you'll always get a facet for the file itself, with a document count of one.
 
-When outputting to Solr, all metadata field names are converted to lowercase and non-alphanumeric characters are converted to underscores.
+When outputting to Solr, all metadata field names are converted to lowercase, prefixed with `tika_`, and non-alphanumeric characters are converted to underscores.
 
 ## Example Solr Schema
 
@@ -42,14 +42,14 @@ The following is an example of how to define the metadata fields in your schema,
 
 	<fields>
 		<field name="_version_" type="long" indexed="true" stored="true" />
-		<field name="id" type="string" indexed="true" stored="true" multiValued="false" required="true" />
-		<field name="base_type" type="string" indexed="true" stored="true" />
-		<field name="path" type="descendant_path" indexed="true" stored="true" />
-		<field name="parent_path" type="descendant_path" indexed="true" stored="true" />
+		<field name="extract_id" type="string" indexed="true" stored="true" multiValued="false" required="true" />
+		<field name="extract_base_type" type="string" indexed="true" stored="true" />
+		<field name="extract_paths" type="descendant_path" indexed="true" stored="true" multiValued="true" />
+		<field name="extract_parent_paths" type="descendant_path" indexed="true" stored="true" multiValued="true" />
 		<field name="text" type="text" indexed="true" stored="false" />
 
 		<!-- Main body of document. NOTE: This field is not indexed by default, since it is also copied to "text" using copyField below. This is to save space. Use this field for returning and highlighting document content. Use the "text" field to search the content. -->
-		<field name="content" type="text" indexed="false" stored="true" />
+		<field name="tika_content" type="text" indexed="false" stored="true" />
 
 		<!-- Dynamic fields for arbitrary metadata. -->
 		<dynamicField name="metadata_*" type="string" indexed="true"  stored="true" />
@@ -58,9 +58,9 @@ The following is an example of how to define the metadata fields in your schema,
 	<defaultSearchField>text</defaultSearchField>
 
 	<!-- Field to use to determine and enforce document uniqueness. -->
-	<uniqueKey>id</uniqueKey>
+	<uniqueKey>extract_id</uniqueKey>
 
 	<!-- Text field to search by default. -->
-	<copyField source="content" dest="text" />
+	<copyField source="tika_content" dest="text" />
 </schema>
 ```
