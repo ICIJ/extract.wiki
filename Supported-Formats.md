@@ -12,7 +12,7 @@ Images and scanned PDFs contain no extractable text layer on their own. Extract 
 
 Text is always extracted recursively, so that text from embedded files is concatenated into the stream of text from the parent document — even when spawning is chosen as the embed-handling mode (`--embedHandling`).
 
-Embedded entries can also be addressed individually by a content-hash digest rather than by their position inside the container, which is how [[Extract and Datashare|Datashare]] deep-links to a single attachment inside a `.zip`, `.pst` or `.docx`. See [[Metadata]] for the digest options.
+Embedded entries can also be addressed individually by a content-hash digest rather than by their position inside the container, which is how [[Datashare|Extract and Datashare]] deep-links to a single attachment inside a `.zip`, `.pst` or `.docx`. See [[Metadata]] for the digest options.
 
 ## Language detection
 

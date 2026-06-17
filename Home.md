@@ -9,7 +9,7 @@ Extract streams the output from Tika instead of buffering it all into memory bef
 It ships in two parts:
 
  - **`extract-lib`** — the extraction engine: scanning, queueing, parallel Tika parsing, OCR, embedded-document handling, reporting and the pluggable "spewer" output layer. This is the library that powers [Datashare](https://datashare.icij.org/) (see [[Extract and Datashare]]).
- - **`extract-cli`** — a command line front end around the library, with `queue`, `spew`, `commit` and related [[Workflows|commands]]. It supports distributed queueing (Redis, AMQP or a SQL database) and can write to plain text files, standard output or a search index.
+ - **`extract-cli`** — a command line front end around the library, with `queue`, `spew`, `commit` and related [[commands|Workflows]]. It supports distributed queueing (Redis, AMQP or a SQL database) and can write to plain text files, standard output or a search index.
 
 ## Use in Investigations
 

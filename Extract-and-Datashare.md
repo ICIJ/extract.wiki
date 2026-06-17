@@ -11,7 +11,7 @@ Datashare packages the same engine behind an installable application with a web 
 Datashare depends on `extract-lib` and drives the same classes the CLI does:
 
  - **`Scanner`** walks the source directory and queues file paths.
- - **`Extractor`** runs Apache Tika (currently **Tika 3.x**) over each file: text extraction, [[Supported Formats|format handling]], embedded-document traversal and OCR via Tesseract.
+ - **`Extractor`** runs Apache Tika (currently **Tika 3.x**) over each file: text extraction, [[format handling|Supported Formats]], embedded-document traversal and OCR via Tesseract.
  - **`DocumentConsumer`** pulls from the queue and feeds the extractor in parallel (one job per CPU by default).
  - **The "spewer" output layer** is where Datashare diverges. Instead of the CLI's file/stdout/Solr spewers, Datashare provides its own:
    - `ElasticsearchSpewer` — writes the extracted document into Elasticsearch.
@@ -27,7 +27,7 @@ Datashare orchestrates extraction as an ordered set of stages rather than a sing
  - **`INDEX`** — extract text, metadata and OCR with Tika + Tesseract and write the result into Elasticsearch. This stage is idempotent and parallelisable, so multiple workers can pull from the same queue concurrently.
  - **`NLP`** — run a named-entity-recognition pipeline over the indexed documents to extract people, organisations, locations and other entities.
 
-A typical run is invoked as `datashare ... --stages SCAN,INDEX,NLP`. Internally the stages are chained through queues (the queue base name defaults to `extract:queue`), which can be backed by Redis so the work is shared across hosts — the same distributed-queue idea as the CLI's [[Workflows|distributed workflow]], just managed for you.
+A typical run is invoked as `datashare ... --stages SCAN,INDEX,NLP`. Internally the stages are chained through queues (the queue base name defaults to `extract:queue`), which can be backed by Redis so the work is shared across hosts — the same distributed-queue idea as the CLI's [[distributed workflow|Workflows]], just managed for you.
 
 ## Embedded documents and content hashing
 

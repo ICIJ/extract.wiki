@@ -7,7 +7,7 @@ The document ID is a hash digest of the file's bytes by default. Two options con
  - `--digestAlgorithm` — the hash digest method, for example `SHA256`.
  - `--digestProjectName` — include a project name in the hash so that the same file ingested into two different projects gets two distinct IDs.
 
-Because the ID is derived from content, re-running extraction on the same file yields the same ID, which keeps the index free of duplicates. This same digest-identifier mechanism is what [[Extract and Datashare|Datashare]] uses to address embedded documents (attachments inside a `.zip`, `.pst` or `.docx`) by content hash rather than by their position in the container.
+Because the ID is derived from content, re-running extraction on the same file yields the same ID, which keeps the index free of duplicates. This same digest-identifier mechanism is what [[Datashare|Extract and Datashare]] uses to address embedded documents (attachments inside a `.zip`, `.pst` or `.docx`) by content hash rather than by their position in the container.
 
 ## Fields added for an index
 
@@ -22,7 +22,7 @@ All metadata field names are converted to lowercase, prefixed with `tika_`, and 
 
 ## How Datashare stores metadata
 
-[[Extract and Datashare|Datashare]] indexes into **Elasticsearch** rather than Solr, so the Solr schema below does not apply to it. Datashare's `ElasticsearchSpewer` writes the document content and Tika metadata into Elasticsearch, while a `DatabaseSpewer` persists document metadata (content type, charset, content length, language, parent/root IDs and the embedded `extractionLevel`) into a relational database. Embedded children record their `parentId`, `rootId` and extraction level so the document tree can be reconstructed. If you are running Datashare, you don't need to define a schema yourself — it ships with its own index mappings.
+[[Datashare|Extract and Datashare]] indexes into **Elasticsearch** rather than Solr, so the Solr schema below does not apply to it. Datashare's `ElasticsearchSpewer` writes the document content and Tika metadata into Elasticsearch, while a `DatabaseSpewer` persists document metadata (content type, charset, content length, language, parent/root IDs and the embedded `extractionLevel`) into a relational database. Embedded children record their `parentId`, `rootId` and extraction level so the document tree can be reconstructed. If you are running Datashare, you don't need to define a schema yourself — it ships with its own index mappings.
 
 ## Example Solr Schema (legacy)
 

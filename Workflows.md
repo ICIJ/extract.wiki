@@ -38,7 +38,7 @@ Or roll back the changes:
 extract rollback -s http://solr-1:8983/solr/my_core
 ```
 
-> **Note:** Solr was the index used for the original [Panama Papers](https://en.wikipedia.org/wiki/Panama_Papers) work and is still supported by the CLI, but ICIJ's current platform — [[Extract and Datashare|Datashare]] — indexes into Elasticsearch. If you're starting fresh and want a searchable index, prefer Datashare.
+> **Note:** Solr was the index used for the original [Panama Papers](https://en.wikipedia.org/wiki/Panama_Papers) work and is still supported by the CLI, but ICIJ's current platform — [[Datashare|Extract and Datashare]] — indexes into Elasticsearch. If you're starting fresh and want a searchable index, prefer Datashare.
 
 ## Distributed Text Extraction
 
